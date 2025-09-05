@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Distancia Punto-Recta</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Montserrat:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #ff7e5f 0%, #feb47b 100%);
+            padding: 20px;
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            line-height: 1.6;
+        }
+        
+        .container {
+            background-color: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 900px;
+            margin: 0 auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        h1 {
+            color: #ff7e5f;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 32px;
+            font-weight: 700;
+            font-family: 'Montserrat', sans-serif;
+            letter-spacing: -0.5px;
+        }
+        
+        h2 {
+            color: #e74c3c;
+            margin: 20px 0 15px;
+            font-size: 22px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 8px;
+            font-weight: 600;
+            font-family: 'Montserrat', sans-serif;
+        }
+        
+        .formula {
+            background-color: #fff4e6;
+            border-left: 5px solid #ff7e5f;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+            font-family: 'Roboto Mono', monospace;
+            font-size: 1.2rem;
+            text-align: center;
+            font-weight: 500;
+        }
+        
+        .input-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .input-field {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+            font-size: 15px;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        input:focus {
+            border-color: #ff7e5f;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(255, 126, 95, 0.2);
+        }
+        
+        button {
+            background: linear-gradient(to right, #e74c3c, #ff7e5f);
+            color: white;
+            border: none;
+            padding: 14px 25px;
+            font-size: 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: block;
+            margin: 30px auto;
+            transition: transform 0.3s, box-shadow 0.3s;
+            font-weight: 600;
+            width: 50%;
+            font-family: 'Montserrat', sans-serif;
+            letter-spacing: 0.5px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .result {
+            background: linear-gradient(135deg, #e74c3c 0%, #ff7e5f 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 8px;
+            text-align: center;
+            margin-top: 20px;
+            display: none;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .result h3 {
+            margin-bottom: 15px;
+            font-size: 24px;
+            font-weight: 600;
+            font-family: 'Montserrat', sans-serif;
+        }
+        
+        #distanceValue {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 15px 0;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+            font-family: 'Montserrat', sans-serif;
+        }
+        
+        .visualization {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #fff4e6;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        #graphCanvas {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            margin-top: 15px;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .info {
+            background-color: #fff4e6;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 25px 0;
+            border-left: 4px solid #e74c3c;
+        }
+        
+        .info h4 {
+            color: #e74c3c;
+            margin-bottom: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            font-family: 'Montserrat', sans-serif;
+        }
+        
+        .info p, .info li {
+            font-size: 15px;
+        }
+        
+        .info ol {
+            padding-left: 20px;
+            line-height: 1.6;
+        }
+        
+        .info li {
+            margin-bottom: 8px;
+        }
+        
+        .canvas-label {
+            font-family: 'Poppins', sans-serif;
+            font-size: 12px;
+        }
+        
+        @media (max-width: 768px) {
+            button {
+                width: 100%;
+            }
+            
+            .input-group {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            h1 {
+                font-size: 26px;
+            }
+            
+            h2 {
+                font-size: 20px;
+            }
+            
+            #graphCanvas {
+                width: 100%;
+                height: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Calculadora de Distancia de Punto a Recta</h1>
+        
+        <div class="formula">
+            d = |A·x₀ + B·y₀ + C| / √(A² + B²)
+        </div>
+        
+        <div>
+            <h2>Ingresar Datos</h2>
+            
+            <div class="input-group">
+                <div class="input-field">
+                    <label for="coefA">Coeficiente A:</label>
+                    <input type="number" id="coefA" placeholder="Ingrese el valor de A" step="any" value="2">
+                </div>
+                <div class="input-field">
+                    <label for="coefB">Coeficiente B:</label>
+                    <input type="number" id="coefB" placeholder="Ingrese el valor de B" step="any" value="-3">
+                </div>
+                <div class="input-field">
+                    <label for="coefC">Coeficiente C:</label>
+                    <input type="number" id="coefC" placeholder="Ingrese el valor de C" step="any" value="4">
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <div class="input-field">
+                    <label for="pointX">Coordenada x₀:</label>
+                    <input type="number" id="pointX" placeholder="Ingrese la coordenada x" step="any" value="1">
+                </div>
+                <div class="input-field">
+                    <label for="pointY">Coordenada y₀:</label>
+                    <input type="number" id="pointY" placeholder="Ingrese la coordenada y" step="any" value="2">
+                </div>
+            </div>
+            
+            <div class="info">
+                <h4>¿Cómo funciona?</h4>
+                <p>La fórmula calcula la distancia más corta entre un punto (x₀, y₀) y una línea recta definida por Ax + By + C = 0.</p>
+                <p>Para utilizar la calculadora:</p>
+                <ol>
+                    <li>Ingrese los coeficientes A, B y C de la ecuación de la recta</li>
+                    <li>Ingrese las coordenadas (x, y) del punto</li>
+                    <li>Haga clic en "Calcular Distancia"</li>
+                </ol>
+            </div>
+        </div>
+        
+        <button onclick="calculateDistance()">Calcular Distancia</button>
+        
+        <div class="result" id="result">
+            <h3>Resultado</h3>
+            <p>La distancia del punto a la recta es:</p>
+            <div id="distanceValue">0</div>
+        </div>
+        
+        <div class="visualization">
+            <h2>Visualización Gráfica</h2>
+            <p>La gráfica muestra la recta (en naranja), el punto (en azul) y la distancia (línea punteada verde).</p>
+            <canvas id="graphCanvas" width="500" height="500"></canvas>
+        </div>
+    </div>
+
+    <script>
+        // Inicializar el canvas
+        const canvas = document.getElementById('graphCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Dibujar la visualización inicial
+        drawGraph(2, -3, 4, 1, 2);
+        
+        function calculateDistance() {
+            // Obtener valores de los inputs
+            const A = parseFloat(document.getElementById('coefA').value) || 0;
+            const B = parseFloat(document.getElementById('coefB').value) || 0;
+            const C = parseFloat(document.getElementById('coefC').value) || 0;
+            const x0 = parseFloat(document.getElementById('pointX').value) || 0;
+            const y0 = parseFloat(document.getElementById('pointY').value) || 0;
+            
+            // Calcular numerador |A*x0 + B*y0 + C|
+            const numerator = Math.abs(A * x0 + B * y0 + C);
+            
+            // Calcular denominador √(A² + B²)
+            const denominator = Math.sqrt(Math.pow(A, 2) + Math.pow(B, 2));
+            
+            // Validar denominador para evitar división por cero
+            if (denominator === 0) {
+                alert("Error: Los coeficientes A y B no pueden ser ambos cero.");
+                return;
+            }
+            
+            // Calcular distancia
+            const distance = numerator / denominator;
+            
+            // Mostrar resultado
+            document.getElementById('distanceValue').textContent = distance.toFixed(4);
+            document.getElementById('result').style.display = 'block';
+            
+            // Actualizar la visualización
+            drawGraph(A, B, C, x0, y0);
+        }
+        
+        function drawGraph(A, B, C, x0, y0) {
+            const width = canvas.width;
+            const height = canvas.height;
+            const scale = 20; // Escala para el sistema de coordenadas
+            const originX = width / 2;
+            const originY = height / 2;
+            
+            // Limpiar el canvas
+            ctx.clearRect(0, 0, width, height);
+            
+            // Dibujar cuadrícula
+            ctx.strokeStyle = '#ffe0d2';
+            ctx.lineWidth = 1;
+            
+            // Líneas verticales
+            for (let x = 0; x <= width; x += scale) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, height);
+                ctx.stroke();
+            }
+            
+            // Líneas horizontales
+            for (let y = 0; y <= height; y += scale) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(width, y);
+                ctx.stroke();
+            }
+            
+            // Dibujar ejes
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 2;
+            
+            // Eje X
+            ctx.beginPath();
+            ctx.moveTo(0, originY);
+            ctx.lineTo(width, originY);
+            ctx.stroke();
+            
+            // Eje Y
+            ctx.beginPath();
+            ctx.moveTo(originX, 0);
+            ctx.lineTo(originX, height);
+            ctx.stroke();
+            
+            // Dibujar marcas en los ejes y números
+            ctx.fillStyle = '#333';
+            ctx.font = '12px Poppins';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            
+            // Marcas en el eje X
+            for (let x = -10; x <= 10; x++) {
+                if (x === 0) continue;
+                const canvasX = originX + x * scale;
+                ctx.beginPath();
+                ctx.moveTo(canvasX, originY - 5);
+                ctx.lineTo(canvasX, originY + 5);
+                ctx.stroke();
+                ctx.fillText(x.toString(), canvasX, originY + 15);
+            }
+            
+            // Marcas en el eje Y
+            for (let y = -10; y <= 10; y++) {
+                if (y === 0) continue;
+                const canvasY = originY - y * scale;
+                ctx.beginPath();
+                ctx.moveTo(originX - 5, canvasY);
+                ctx.lineTo(originX + 5, canvasY);
+                ctx.stroke();
+                ctx.fillText(y.toString(), originX - 15, canvasY);
+            }
+            
+            // Dibujar la recta
+            ctx.strokeStyle = '#ff7e5f';
+            ctx.lineWidth = 3;
+            
+            // Calcular dos puntos para dibujar la recta
+            let x1, y1, x2, y2;
+            
+            if (B !== 0) {
+                // Si B no es cero, calcular y para x = -10 y x = 10
+                x1 = -10;
+                y1 = (-A * x1 - C) / B;
+                x2 = 10;
+                y2 = (-A * x2 - C) / B;
+            } else if (A !== 0) {
+                // Si A no es cero, es una línea vertical
+                x1 = -C / A;
+                y1 = -10;
+                x2 = -C / A;
+                y2 = 10;
+            } else {
+                // Si ambos son cero, no hay línea que dibujar
+                return;
+            }
+            
+            // Convertir coordenadas matemáticas a coordenadas canvas
+            const canvasX1 = originX + x1 * scale;
+            const canvasY1 = originY - y1 * scale;
+            const canvasX2 = originX + x2 * scale;
+            const canvasY2 = originY - y2 * scale;
+            
+            // Dibujar la línea
+            ctx.beginPath();
+            ctx.moveTo(canvasX1, canvasY1);
+            ctx.lineTo(canvasX2, canvasY2);
+            ctx.stroke();
+            
+            // Dibujar el punto
+            const canvasX0 = originX + x0 * scale;
+            const canvasY0 = originY - y0 * scale;
+            
+            ctx.fillStyle = '#3498db';
+            ctx.beginPath();
+            ctx.arc(canvasX0, canvasY0, 8, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Dibujar etiqueta del punto
+            ctx.fillStyle = '#333';
+            ctx.font = '14px Poppins';
+            ctx.fillText(`P(${x0}, ${y0})`, canvasX0 + 10, canvasY0 - 10);
+            
+            // Calcular y dibujar la distancia (línea perpendicular)
+            if (A !== 0 || B !== 0) {
+                // Calcular el punto en la recta más cercano al punto dado
+                const denominator = A * A + B * B;
+                const xp = (B * (B * x0 - A * y0) - A * C) / denominator;
+                const yp = (A * (-B * x0 + A * y0) - B * C) / denominator;
+                
+                const canvasXp = originX + xp * scale;
+                const canvasYp = originY - yp * scale;
+                
+                // Dibujar la línea de distancia
+                ctx.strokeStyle = '#2ecc71';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                ctx.moveTo(canvasX0, canvasY0);
+                ctx.lineTo(canvasXp, canvasYp);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                
+                // Dibujar el punto en la recta
+                ctx.fillStyle = '#ff7e5f';
+                ctx.beginPath();
+                ctx.arc(canvasXp, canvasYp, 6, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+        
+        // Calcular y dibujar la distancia inicial
+        calculateDistance();
+    </script>
+</body>
+</html>
